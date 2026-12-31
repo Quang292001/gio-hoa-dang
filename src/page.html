@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Gió hoa đăng</title>
+<meta name="claude:search" content="A sliding puzzle game about floating lanterns on a night river. Swipe to call the wind: every lantern drifts until something stops it, and each must reach the dock of its colour. Twelve levels, a level editor with a live solver, and a difficulty and playtest data page, in Vietnamese and English. Similar to ice-slide or tilt-maze puzzles.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&family=Be+Vietnam+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;color-scheme:dark;background:#320f2b;color:#ffeef4;font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,#name{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:700;line-height:1.1;margin:0}
+h1{font-size:34px}h2{font-size:28px;margin-bottom:8px}#name{font-size:28px}p{margin:0 0 12px;max-width:65ch}
+header{background:#4b153d;padding:12px max(16px,4vw);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
+main{max-width:1120px;margin:auto;padding:20px max(16px,4vw) 48px}
+button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:12px;border:0;background:#5e2350;padding:8px 14px;font-size:16px}
+button{cursor:pointer}button:hover{background:#74305f}button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true],button[aria-current],.main{background:#ff7fae;color:#320f2b;font-weight:600}
+.main:hover,button[aria-pressed=true]:hover,button[aria-current]:hover{background:#ff9dc1}
+:focus-visible{outline:3px solid #ffd84f;outline-offset:2px}
+input,select{width:100%;background:#22091d}label{display:grid;gap:4px;font-size:14px}
+.two{display:grid;gap:24px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
+.bd{display:block;width:100%;max-height:min(68vh,680px);border-radius:22px;border:8px solid #6b3324;background:#0b3f4b}
+#board{touch-action:none;cursor:grab}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.lan{transition:transform .2s cubic-bezier(.3,.1,.4,1),opacity .26s}.bob{transition:transform .26s}.home .bob{transform:scale(1.18)}.sunk{opacity:0}.sunk .bob{transform:scale(.2)rotate(160deg)}
+.whirl{animation:sp 5s linear infinite}@keyframes sp{to{transform:rotate(-360deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.score{display:flex;gap:28px;margin:10px 0}.score b{display:block;font:700 34px/1 "Baloo 2",sans-serif}.score span{font-size:14px}
+#note{min-height:3em;margin:0;font-size:17px}#note[data-tone=good]{color:#ffd84f}#note[data-tone=bad]{color:#ffa3a3}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.pad svg{width:24px;height:24px;display:block;margin:auto}
+#levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;margin-top:20px}
+#levels button{padding:4px;min-height:54px;line-height:1.1}#levels b,#levels i{display:block;font-style:normal}#levels i{font-size:13px;min-height:1.1em}#levels .none{background:none;outline:2px dashed #8a4a78;outline-offset:-2px}
+#brushes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}#brushes button{padding:6px 2px;font-size:13px}#brushes svg{display:block;width:40px;margin:0 auto 4px;border-radius:8px}
+.hit{fill:transparent;cursor:pointer}.hit:hover{fill:#fff3}
+.f{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px}
+dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px}dt{font-size:14px}dd{margin:0;font:700 30px/1.1 "Baloo 2",sans-serif;color:#ffd84f}
+#verdict{background:#22091d;border-radius:16px;padding:16px;margin:14px 0;min-height:104px}#verdict p{margin:0}
+#curve{list-style:none;padding:0;margin:18px 0 36px;display:grid;gap:6px}#curve li{display:grid;grid-template-columns:minmax(92px,150px) 1fr 48px;gap:10px;align-items:center}#curve em{font-style:normal;text-align:right}
+#curve div{background:#22091d;border-radius:8px}#curve b{display:block;background:#ff7fae;color:#320f2b;border-radius:8px;padding:3px 10px;text-align:right}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:right;padding:9px 8px;border-bottom:1px solid #6b3560;font-weight:400}th{font-size:14px;vertical-align:bottom}td:first-child,th:first-child{text-align:left}
+@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr);gap:16px}h1{font-size:28px}nav{margin:0}.bd{max-height:56vh}main{padding-top:14px}}
+</style></head><body><svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+<header><h1>Gió hoa đăng</h1><nav><button id="t-play" data-t="play"></button><button id="t-edit" data-t="edit"></button><button id="t-data" data-t="data"></button><button id="lang"></button></nav></header>
+<main>
+<section id="v-play"><p data-t="tag"></p><div class="two"><div><svg id="board" class="bd" tabindex="0" role="application" aria-labelledby="name"></svg></div>
+<div><div id="name"></div><div class="score"><div><span data-t="moves"></span><b id="count">0</b></div><div><span data-t="par"></span><b id="par">0</b></div></div>
+<p id="note" role="status"></p>
+<div class="pad"><button data-wind="L"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><button data-wind="U"><svg viewBox="0 0 24 24"><path d="M4 15l8-8 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><button data-wind="D"><svg viewBox="0 0 24 24"><path d="M4 9l8 8 8-8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><button data-wind="R"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>
+<div class="row"><button id="undo" data-t="undo"></button><button id="again" data-t="again"></button><button id="hint" data-t="hint"></button><button id="next" class="main" data-t="next" hidden></button></div>
+<div id="levels"></div></div></div></section>
+<section id="v-edit" hidden><h2 data-t="editTitle"></h2><p data-t="editLead"></p><div class="two"><svg id="edBoard" class="bd"></svg>
+<div><div id="brushes"></div><div class="f"><label><span data-t="cols"></span><select id="cols"><option>3<option>4<option>5<option>6<option>7</select></label><label><span data-t="rowsN"></span><select id="rows"><option>3<option>4<option>5<option>6<option>7</select></label><label><span data-t="from"></span><select id="preset"></select></label></div>
+<div id="verdict" role="status"></div>
+<div class="row"><button id="test" class="main" data-t="test"></button><button id="edUndo" data-t="undo"></button><button id="save" data-t="save"></button><select id="slot" style="width:auto" aria-label="Slot"><option value="0">1</option><option value="1">2</option><option value="2">3</option></select></div>
+<label style="margin-top:14px"><span data-t="code"></span><input id="code" spellcheck="false" autocomplete="off"></label><div class="row"><button id="copyCode" data-t="copy"></button><button id="loadCode" data-t="load"></button></div><p id="edNote" role="status" style="margin-top:10px"></p></div></div></section>
+<section id="v-data" hidden><h2 data-t="dataTitle"></h2><p><span data-t="dataLead"></span> <span data-t="made"></span></p><ol id="curve"></ol>
+<h2 data-t="logTitle"></h2><p data-t="logLead"></p><p id="logEmpty" data-t="logEmpty"></p><div id="logBox"><div class="scroll"><table id="log"></table></div><div class="row"><button id="csv" data-t="csv"></button><button id="clear" data-t="clear"></button></div><p id="logNote" role="status"></p></div></section>
+</main>
+<script type="module">
+/*APP*/
+</script></body></html>
